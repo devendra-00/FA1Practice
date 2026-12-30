@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java MCQ</title>
+  <link rel="stylesheet" href="styles.css?v=21" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>Java MCQ</h1>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <span class="subtitle"><span id="mcq-count">100</span> Questions · Loops, Arrays, Methods, Strings &amp; Collections</span>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Workspace Navigation">
+        <button id="btn-discussion-mode" class="nav-tab active" role="tab" aria-selected="true">
+          Discussion
+        </button>
+        <button id="btn-quiz-mode" class="nav-tab" role="tab" aria-selected="false">
+          Evaluation
+        </button>
+        <button id="btn-questions-tab" class="nav-tab" role="tab" aria-selected="false">
+          Questions <span id="tab-q-count" class="tab-count">100</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="btn-toggle-board" class="btn-outline btn-board-toggle" type="button" aria-pressed="false" title="Open iPad Editor Board (B)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+          <span>Board</span>
+        </button>
+        <div id="quiz-timer" class="timer-pill hidden" aria-live="off">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+          </svg>
+          <span id="timer-display">00:00</span>
+        </div>
+        <button id="btn-theme" class="icon-btn" title="Toggle Theme" aria-label="Toggle Theme">
+          <svg id="icon-theme" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button id="btn-reset" class="btn-ghost" title="Reset session">Reset</button>
+      </div>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Filter & Dynamic Session Controls -->
+    <section class="toolbar" aria-label="Filters and Session Controls">
+      <div class="filters">
+        <div class="filter-group">
+          <label for="filter-level">Level</label>
+          <select id="filter-level">
+            <option value="all">All Levels</option>
+            <option value="Basic">Basic</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="filter-topic">Topic</label>
+          <select id="filter-topic">
+            <option value="all">All Topics</option>
+            <option value="for">for loop</option>
+            <option value="while">while loop</option>
+            <option value="do-while">do-while loop</option>
+            <option value="nested">nested loop</option>
+            <option value="arrays">1D arrays</option>
+            <option value="2d-arrays">2D arrays</option>
+            <option value="methods">static methods</option>
+            <option value="strings">Strings</option>
+            <option value="collections">Collections</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="filter-limit">Session</label>
+          <select id="filter-limit">
+            <option value="all">All Matching</option>
+            <option value="10">10 Questions</option>
+            <option value="15">15 Questions</option>
+            <option value="25">25 Questions</option>
+            <option value="flagged">Flagged Only</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="session-tools">
+        <button id="btn-shuffle-questions" class="btn-outline" type="button" title="Randomize question order">
+          Shuffle Order
+        </button>
+        <button id="btn-shuffle-options" class="btn-outline" type="button" aria-pressed="false" title="Randomize A/B/C/D options">
+          Shuffle Options: Off
+        </button>
+        <span id="question-counter" class="counter-text" aria-live="polite">1 / 100</span>
+      </div>
+    </section>
+
+    <!-- Evaluation Summary Banner -->
+    <section id="score-banner" class="score-banner hidden" aria-live="polite">
+      <div class="score-main">
+        <div>
+          <span class="score-label">Evaluation Score</span>
+          <h2 id="score-value">0 / 100</h2>
+        </div>
+        <div id="score-breakdown" class="score-breakdown"></div>
+      </div>
+      <button id="btn-retake" class="btn-primary" type="button">Retake</button>
+    </section>
+
+    <!-- Questions Navigation Tab Panel -->
+    <section id="questions-panel" class="questions-panel hidden" aria-label="Questions Directory">
+      <div class="questions-panel-header">
+        <div>
+          <h2>Questions Directory</h2>
+          <span id="questions-panel-subtitle" class="muted-text">Select a question to open it</span>
+        </div>
+        <div class="directory-legend">
+          <span class="legend-item"><i class="dot dot-answered"></i> Answered</span>
+          <span class="legend-item"><i class="dot dot-correct"></i> Correct</span>
+          <span class="legend-item"><i class="dot dot-wrong"></i> Wrong</span>
+          <span class="legend-item"><i class="dot dot-flagged"></i> Flagged</span>
+        </div>
+      </div>
+      <div id="questions-grid" class="questions-grid"></div>
+    </section>
+
+    <!-- Active Question Workspace (Split Pane on Desktop) -->
+    <section id="question-workspace" class="workspace">
+      <!-- Left Pane: Problem Statement & Code -->
+      <div class="pane pane-problem">
+        <div class="pane-header">
+          <div class="meta-tags">
+            <span id="q-number" class="tag tag-id">Q1</span>
+            <span id="q-level" class="tag tag-level">Basic</span>
+            <span id="q-topic" class="tag tag-topic">for loop</span>
+          </div>
+          <div class="pane-tools">
+            <button id="btn-flag" class="btn-flag" type="button" aria-pressed="false" title="Flag question for discussion">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>
+              </svg>
+              <span>Flag</span>
+            </button>
+          </div>
+        </div>
+
+        <p id="q-focus" class="focus-line"></p>
+        <h2 id="q-prompt" class="q-prompt"></h2>
+
+        <div class="code-wrapper">
+          <div class="code-header">
+            <span>Tester.java</span>
+            <div class="code-actions">
+              <button id="btn-code-annotate" class="copy-btn" type="button" aria-pressed="false" title="Draw directly on code (iPad / Apple Pencil)">Annotate</button>
+              <button id="btn-code-clear" class="copy-btn hidden" type="button" title="Clear code annotations">Clear Ink</button>
+              <button id="btn-copy-code" class="copy-btn" type="button">Copy</button>
+            </div>
+          </div>
+          <div id="code-body-wrap" class="code-body-wrap">
+            <pre class="code-block"><code id="q-code"></code></pre>
+            <canvas id="code-ink-canvas" class="code-ink-canvas" aria-label="Code Annotation Canvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Pane: Options, Controls & Interactive Step-by-Step Dry-Run -->
+      <div class="pane pane-interaction">
+        <div class="interaction-top">
+          <span class="section-kicker">Select Output / Missing Line</span>
+          <div class="nav-buttons">
+            <button id="btn-prev" class="btn-outline" type="button">Prev</button>
+            <button id="btn-next" class="btn-outline" type="button">Next</button>
+          </div>
+        </div>
+
+        <div id="options-list" class="options-list" role="radiogroup" aria-label="Answer Options"></div>
+
+        <div class="action-bar">
+          <button id="btn-reveal" class="btn-primary" type="button">
+            Check &amp; Trace
+          </button>
+          <button id="btn-submit-quiz" class="btn-primary hidden" type="button">
+            Submit Evaluation
+          </button>
+          <span id="answered-status" class="muted-text"></span>
+        </div>
+
+        <!-- Explanation Verdict (Right Pane) -->
+        <section id="explanation-panel" class="explanation-panel hidden" aria-live="polite">
+          <div class="exp-header">
+            <span id="exp-verdict" class="exp-verdict"></span>
+          </div>
+          <p id="exp-text" class="exp-text"></p>
+        </section>
+      </div>
+    </section>
+
+    <!-- Full-Width Animated JVM Architecture & Dry-Run Trace Panel -->
+    <section id="trace-panel" class="trace-panel hidden" aria-live="polite">
+      <div class="trace-toolbar">
+        <div class="trace-left">
+          <div class="trace-view-tabs" role="tablist" aria-label="Trace View">
+            <button id="btn-view-jvm" class="trace-tab active" role="tab" aria-selected="true" type="button">
+              JVM Architecture
+            </button>
+            <button id="btn-view-table" class="trace-tab" role="tab" aria-selected="false" type="button">
+              Trace Table
+            </button>
+          </div>
+          <span id="jvm-event-badge" class="event-badge">Ready</span>
+        </div>
+
+        <div class="stepper-controls">
+          <button id="btn-play-jvm" class="btn-mini btn-play" type="button">Play</button>
+          <button id="btn-step-restart" class="btn-mini" type="button" title="Restart">↺</button>
+          <button id="btn-step-prev" class="btn-mini" type="button">◀</button>
+          <span id="step-indicator" class="step-indicator">1 / 1</span>
+          <button id="btn-step-next" class="btn-mini" type="button">▶</button>
+          <button id="btn-step-all" class="btn-mini" type="button">End</button>
+          <select id="select-speed" class="speed-select" aria-label="Playback Speed">
+            <option value="1300">0.5x</option>
+            <option value="750" selected>1x</option>
+            <option value="350">2x</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Complete JVM Architecture View -->
+      <div id="jvm-stage" class="jvm-stage">
+        <div class="jvm-bus">
+          <span id="bus-loader" class="bus-node">ClassLoader</span>
+          <span class="bus-arrow">→</span>
+          <span id="bus-method" class="bus-node">Method Area</span>
+          <span class="bus-arrow">↔</span>
+          <span id="bus-stack" class="bus-node">Stack Memory</span>
+          <span class="bus-arrow">↔</span>
+          <span id="bus-engine" class="bus-node">Execution Engine (PC: <strong id="bus-pc">L1</strong>)</span>
+          <span class="bus-arrow">↔</span>
+          <span id="bus-heap" class="bus-node">Heap &amp; SCP</span>
+        </div>
+
+        <div id="jvm-arch-canvas" class="jvm-arch-canvas">
+          <svg id="jvm-arrows-svg" class="jvm-arrows-svg" aria-hidden="true"></svg>
+
+          <div class="jvm-arch-grid">
+            <!-- Col 1: Method Area & PC Register -->
+            <div class="jvm-region">
+              <div class="jvm-region-head">
+                <span class="jvm-region-title">Method Area</span>
+                <span class="jvm-region-sub">Class &amp; Bytecode</span>
+              </div>
+              <div id="jvm-method-area" class="method-area"></div>
+              <div class="pc-box">
+                <span class="pc-label">PC Register</span>
+                <span id="jvm-pc-val" class="pc-val">Line 1</span>
+              </div>
+            </div>
+
+            <!-- Col 2: Stack Memory -->
+            <div class="jvm-region">
+              <div class="jvm-region-head">
+                <span class="jvm-region-title">Stack Memory</span>
+                <span class="jvm-region-sub">Call Frames &amp; Locals</span>
+              </div>
+              <div id="jvm-stack" class="jvm-stack"></div>
+            </div>
+
+            <!-- Col 3: Heap Memory & String Constant Pool -->
+            <div class="jvm-region jvm-heap-shell">
+              <div class="jvm-region-head">
+                <span class="jvm-region-title">Heap Memory</span>
+                <span class="jvm-region-sub">Objects &amp; String Pool</span>
+              </div>
+
+              <div class="heap-subbox">
+                <div class="subbox-head">
+                  <span>Object Heap</span>
+                  <span class="subbox-sub">Arrays &amp; Runtime Strings</span>
+                </div>
+                <div id="jvm-heap" class="jvm-heap"></div>
+              </div>
+
+              <div class="heap-subbox scp-box">
+                <div class="subbox-head">
+                  <span>String Constant Pool (SCP)</span>
+                  <span class="subbox-sub">Interned Literals</span>
+                </div>
+                <div id="jvm-scp" class="jvm-scp"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="jvm-console">
+          <span class="console-label">Console (System.out)</span>
+          <code id="jvm-console-out" class="console-out">—</code>
+        </div>
+      </div>
+
+      <!-- Trace Table View -->
+      <div id="table-stage" class="table-scroll hidden">
+        <table id="trace-table" class="trace-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- iPad / Apple Pencil Editor Board -->
+    <section id="board-panel" class="board-panel hidden" aria-label="Editor Whiteboard">
+      <div class="board-topbar">
+        <div class="board-title-group">
+          <span class="board-heading">Editor Board</span>
+          <span id="board-q-badge" class="tag tag-id">Q1</span>
+          <div class="board-q-nav">
+            <button id="btn-board-prev" class="btn-mini" type="button" title="Previous question">Prev</button>
+            <button id="btn-board-next" class="btn-mini" type="button" title="Next question">Next</button>
+          </div>
+        </div>
+
+        <div class="board-toolbar" role="toolbar" aria-label="Drawing Tools">
+          <div class="board-group" data-group="tools">
+            <button class="board-tool active" data-tool="pen" type="button">Pen</button>
+            <button class="board-tool" data-tool="highlighter" type="button">Highlight</button>
+            <button class="board-tool" data-tool="arrow" type="button">Arrow</button>
+            <button class="board-tool" data-tool="rect" type="button">Box</button>
+            <button class="board-tool" data-tool="eraser" type="button">Eraser</button>
+          </div>
+
+          <div class="board-group" data-group="colors">
+            <button class="swatch active" data-color="auto" title="Auto Ink" aria-label="Auto Ink"></button>
+            <button class="swatch" data-color="#2563eb" style="background:#2563eb" title="Blue" aria-label="Blue"></button>
+            <button class="swatch" data-color="#dc2626" style="background:#dc2626" title="Red" aria-label="Red"></button>
+            <button class="swatch" data-color="#16a34a" style="background:#16a34a" title="Green" aria-label="Green"></button>
+            <button class="swatch" data-color="#d97706" style="background:#d97706" title="Amber" aria-label="Amber"></button>
+          </div>
+
+          <div class="board-group" data-group="sizes">
+            <button class="board-size active" data-size="2.5" type="button">S</button>
+            <button class="board-size" data-size="4.5" type="button">M</button>
+            <button class="board-size" data-size="8" type="button">L</button>
+          </div>
+
+          <select id="select-board-paper" class="speed-select" aria-label="Board Background">
+            <option value="dots" selected>Dots</option>
+            <option value="grid">Grid</option>
+            <option value="ruled">Ruled</option>
+            <option value="blank">Blank</option>
+          </select>
+
+          <div class="board-group">
+            <button id="btn-board-paste-q" class="btn-mini btn-paste-q" type="button" title="Paste current question onto canvas">Paste Q</button>
+            <button id="btn-board-split" class="btn-mini" type="button" aria-pressed="true" title="Show/hide question beside board">Split Q</button>
+            <button id="btn-board-undo" class="btn-mini" type="button" disabled>Undo</button>
+            <button id="btn-board-redo" class="btn-mini" type="button" disabled>Redo</button>
+            <button id="btn-board-clear" class="btn-mini" type="button">Clear</button>
+            <button id="btn-board-save" class="btn-mini" type="button" title="Download board as PNG">PNG</button>
+            <button id="btn-board-expand" class="btn-mini" type="button" aria-pressed="false">Expand</button>
+            <button id="btn-board-close" class="btn-mini" type="button" title="Close Board">Close</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="board-body" class="board-body">
+        <aside id="board-ref-pane" class="board-ref-pane" aria-label="Question Reference">
+          <div class="board-ref-head">
+            <span id="board-ref-title" class="board-ref-title">Q1 · Basic</span>
+            <button id="btn-board-copy-q" class="btn-mini" type="button" title="Copy question text to clipboard">Copy Q</button>
+          </div>
+          <p id="board-ref-prompt" class="board-ref-prompt"></p>
+          <pre class="code-block board-ref-code"><code id="board-ref-code"></code></pre>
+          <div id="board-ref-opts" class="board-ref-opts"></div>
+        </aside>
+
+        <div id="board-canvas-wrap" class="board-canvas-wrap paper-dots">
+          <canvas id="board-canvas-base" class="board-canvas-base"></canvas>
+          <canvas id="board-canvas" class="board-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <footer class="shortcuts-hint">
+      <span>Shortcuts: <kbd>←</kbd> <kbd>→</kbd> Question · <kbd>1</kbd>–<kbd>4</kbd> Pick Option · <kbd>R</kbd> Reveal · <kbd>S</kbd> Step Trace · <kbd>B</kbd> Board · <kbd>F</kbd> Flag</span>
+    </footer>
+  </main>
+
+  <script src="questions.js?v=21"></script>
+  <script src="jvm-traces.js?v=21"></script>
+  <script src="board.js?v=21"></script>
+  <script src="app.js?v=21"></script>
+</body>
+</html>
